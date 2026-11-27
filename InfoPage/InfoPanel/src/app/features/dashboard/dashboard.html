@@ -1,0 +1,124 @@
+<main class="panel">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">▚</span>
+      <div class="brand__text">
+        <h1 class="brand__title">Информационная панель</h1>
+        <p class="brand__subtitle">Объект 01 · климатический контур</p>
+      </div>
+    </div>
+
+    <div class="topbar__meta">
+      <span class="status" [attr.data-state]="status().tone" role="status" aria-live="polite">
+        <span class="status__dot" aria-hidden="true"></span>
+        {{ status().label }}
+      </span>
+      <span class="topbar__divider" aria-hidden="true"></span>
+      <time class="clock">{{ now() }}</time>
+    </div>
+  </header>
+
+  @if (appConfigError(); as configError) {
+    <section class="state" role="alert">
+      <p class="state__code">ERR_CONFIG</p>
+      <p class="state__text">{{ configError }}</p>
+      <button class="state__action" type="button" (click)="retryConfig()">
+        Загрузить config.json снова
+      </button>
+    </section>
+  } @else if (snapshot(); as data) {
+    <div class="grid">
+      <div class="charts" [class.charts--many]="otherSeries().length > 0">
+        <section class="card card--chart" aria-labelledby="external-chart-heading">
+          <div class="card__head">
+            <h2 class="card__title" id="external-chart-heading">
+              <span class="card__prompt" aria-hidden="true">&gt;</span> Температура · улица
+            </h2>
+            <span class="card__meta">{{ externalMeta() }}</span>
+          </div>
+          <app-temperature-chart
+            [title]="'График температуры на улице'"
+            [series]="externalSeries()"
+            [target]="null"
+          />
+        </section>
+
+        <section class="card card--chart" aria-labelledby="internal-chart-heading">
+          <div class="card__head">
+            <h2 class="card__title" id="internal-chart-heading">
+              <span class="card__prompt" aria-hidden="true">&gt;</span> Температура · помещения
+            </h2>
+            <span class="card__meta">{{ internalMeta() }}</span>
+          </div>
+          <app-temperature-chart
+            [title]="'График температуры в помещениях'"
+            [series]="internalSeries()"
+            [target]="data.ventilation.targetTemperature"
+            [colorStart]="externalSeries().length"
+          />
+        </section>
+
+        @if (otherSeries().length > 0) {
+          <section class="card card--chart" aria-labelledby="other-chart-heading">
+            <div class="card__head">
+              <h2 class="card__title" id="other-chart-heading">
+                <span class="card__prompt" aria-hidden="true">&gt;</span> Температура · прочие датчики
+              </h2>
+              <span class="card__meta">{{ otherMeta() }}</span>
+            </div>
+            <app-temperature-chart
+              [title]="'График температуры прочих датчиков'"
+              [series]="otherSeries()"
+              [target]="null"
+              [colorStart]="externalSeries().length + internalSeries().length"
+            />
+          </section>
+        }
+      </div>
+
+      <section class="sensors" aria-label="Показания датчиков температуры">
+        @for (sensor of data.sensors; track sensor.id) {
+          <app-sensor-card [sensor]="sensor" [index]="$index" />
+        }
+      </section>
+
+      <section class="card card--vent" aria-labelledby="vent-heading">
+        <div class="card__head">
+          <h2 class="card__title" id="vent-heading">
+            <span class="card__prompt" aria-hidden="true">&gt;</span> Вентиляция
+          </h2>
+          <span class="card__meta">{{ ventMeta() }}</span>
+        </div>
+        <app-ventilation-status [state]="data.ventilation" />
+      </section>
+
+      <section class="card card--power" aria-labelledby="power-heading">
+        <div class="card__head">
+          <h2 class="card__title" id="power-heading">
+            <span class="card__prompt" aria-hidden="true">&gt;</span> Управление
+          </h2>
+          <span class="card__meta">форма</span>
+        </div>
+        <app-power-toggle
+          [autoMode]="data.ventilation.autoMode"
+          [pending]="powerPending()"
+          [error]="powerError()"
+          (autoModeChange)="setAutoMode($event)"
+        />
+      </section>
+    </div>
+  } @else if (error(); as message) {
+    <section class="state" role="alert">
+      <p class="state__code">ERR_CONNECTION</p>
+      <p class="state__text">{{ message }}</p>
+      <button class="state__action" type="button" (click)="loadSnapshot()">
+        Повторить подключение
+      </button>
+    </section>
+  } @else {
+    <section class="state" aria-live="polite">
+      <p class="state__code">CONNECTING</p>
+      <p class="state__text">Установка связи с контроллером…</p>
+    </section>
+  }
+</main>

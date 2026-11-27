@@ -1,59 +1,210 @@
-# FanStationWifiUI
+# FanStationWifi.UI
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.6.
+Интерфейс для управления FanStationWifi системой.
 
-## Development server
+## Технологии
 
-To start a local development server, run:
+- Angular 22
+- TypeScript
+- RxJS (Observables)
+- Reactive Forms
+- Angular Material Icons
 
-```bash
-ng serve
+## Структура проекта
+
+```
+src/app/
+├── api/
+│   └── api.service.ts          # API клиент для работы с WebApi
+├── types/
+│   └── models.ts                # TypeScript модели для всех сущностей
+├── edit/
+│   └── edit.component.ts        # Общий компонент редактирования/создания
+├── profiles/
+│   ├── profiles.component.ts    # Компонент для профилей
+│   ├── profiles.module.ts       # Модуль профилей
+│   └── profiles.component.html  # HTML шаблон
+│   └── profiles.component.scss  # SCSS стили
+├── sensors/
+│   ├── sensors.component.ts
+│   ├── sensors.module.ts
+│   ├── sensors.component.html
+│   └── sensors.component.scss
+├── sensortypes/
+│   ├── sensortypes.component.ts
+│   ├── sensortypes.module.ts
+│   ├── sensortypes.component.html
+│   └── sensortypes.component.scss
+├── periods/
+│   ├── periods.component.ts
+│   ├── periods.module.ts
+│   ├── periods.component.html
+│   └── periods.component.scss
+├── settings/
+│   ├── settings.component.ts
+│   ├── settings.module.ts
+│   ├── settings.component.html
+│   └── settings.component.scss
+├── app-layout.component.ts      # Общий layout с навигацией
+├── app.ts                        # Главный компонент
+├── app.html                      # Шаблон главного компонента
+├── app.routes.ts                 # Конфигурация роутинга
+└── app.scss                      # Глобальные стили
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Установка зависимостей
 
 ```bash
-ng generate component component-name
+npm install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Запуск
 
 ```bash
-ng generate --help
+npm start
 ```
 
-## Building
+Приложение будет доступно по адресу: http://localhost:4200
 
-To build the project run:
+## API endpoint
 
-```bash
-ng build
+По умолчанию приложение использует API на порту 5000:
+```
+http://localhost:5000/api
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Если API работает на другом порту, измените `api.service.ts`:
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```typescript
+private apiUrl = 'http://your-api-url:your-port/api';
 ```
 
-## Running end-to-end tests
+## Компоненты
 
-For end-to-end (e2e) testing, run:
+### Профили (Profiles)
+- Список профилей
+- Создание профилей
+- Редактирование профилей
+- Удаление профилей
 
-```bash
-ng e2e
+### Сенсоры (Sensors)
+- Список сенсоров
+- Создание сенсоров
+- Редактирование сенсоров
+- Удаление сенсоров
+
+### Типы сенсоров (SensorTypes)
+- Список типов сенсоров
+- Создание типов сенсоров
+- Редактирование типов сенсоров
+- Удаление типов сенсоров
+
+### Периоды (Periods)
+- Список периодов (по профилю)
+- Создание периодов
+- Редактирование периодов
+- Удаление периодов
+
+### Настройки (Settings)
+- Просмотр настроек (по профилю)
+- Редактирование настроек
+
+## Формат данных
+
+### ProfileDTO
+```typescript
+{
+  id: number;
+  name: string;
+  isActive: boolean;
+  order: number;
+  createAt: string;
+  updateAt: string;
+  settings?: SettingsDTO;
+  periods?: PeriodDTO[];
+}
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+### SensorDTO
+```typescript
+{
+  id: number;
+  name: string;
+  isActive: boolean;
+  order?: number;
+  type?: SensorTypeDTO;
+  typeId: number;
+  source?: string;
+  sensorExtID?: string;
+  createAt: string;
+  updateAt: string;
+}
+```
 
-## Additional Resources
+### SensorTypeDTO
+```typescript
+{
+  id: number;
+  name: string;
+  description?: string;
+  source?: string;
+  createAt: string;
+  updateAt: string;
+  sensors?: SensorDTO[];
+}
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### PeriodDTO
+```typescript
+{
+  id: number;
+  profileId: number;
+  name: string;
+  maxSpeed: number;
+  start: string;
+  end: string;
+  createAt: string;
+  updateAt: string;
+}
+```
+
+### SettingsDTO
+```typescript
+{
+  id: number;
+  profileId: number;
+  name: string;
+  givenTemperature: number;
+  maxSpeed: number;
+  periodUpdete: number;
+  isAuto: boolean;
+  minDelta?: number;
+  maxDelta?: number;
+  maxDeltaExternal?: number;
+  minExternal?: number;
+  topDelteRoom?: number;
+  minRoom?: number;
+  createAt: string;
+  updateAt: string;
+}
+```
+
+## Разработка
+
+### Добавление новой сущности
+
+1. Создайте директорию в `src/app/` (например, `users/`)
+2. Создайте компоненты и модуль (similar to profiles/)
+3. Добавьте роут в `app.routes.ts`
+4. Добавьте кнопку в боковой навигации `app-layout.component.html`
+
+## Валидация форм
+
+Все формы используют Reactive Forms с валидацией:
+- Обязательные поля отмечены как `required`
+- Числовые поля имеют `min` и `max` валидацию
+- Даты и время в формате ISO 8601 (`YYYY-MM-DDTHH:mm:ss`)
+
+## Обработка ошибок
+
+Ошибки API обрабатываются в соответствующих компонентах. При ошибке показывается alert с текстом ошибки.

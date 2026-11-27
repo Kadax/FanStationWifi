@@ -36,4 +36,19 @@ public class SensorHistoryService : ISensorHistoryService
 
         return history.Select(h => _mapper.Map<SensorHistoryDTO>(h));
     }
+
+    public async Task<IEnumerable<SensorHistoryDTO>> GetRecentSensorHistoryAsync(int sensorId, string minutes)
+    {
+        var parsedTimeSpan = TimeSpan.Parse(minutes);
+        var startDate = DateTime.Now.Add(-parsedTimeSpan);
+
+        startDate = startDate.AddHours(-8);
+
+        var history = await _context.SensorsHistory
+            .Where(h => h.SensorId == sensorId && h.Date >= startDate)
+            .OrderByDescending(h => h.Date)
+            .ToListAsync();
+
+        return history.Select(h => _mapper.Map<SensorHistoryDTO>(h));
+    }
 }

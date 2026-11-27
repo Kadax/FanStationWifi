@@ -1,0 +1,93 @@
+<div class="settings-container">
+  @if (profileId) {
+    <div class="card">
+      <div class="card-header">
+        <h2>Настройки профиля #{{ profileId }}</h2>
+        @if (settings) {
+          <button class="btn btn-primary" (click)="edit()">
+            <mat-icon>edit</mat-icon>
+            Редактировать
+          </button>
+        } @else {
+          <button class="btn btn-primary" (click)="create()">
+            <mat-icon>add</mat-icon>
+            Создать настройки
+          </button>
+        }
+      </div>
+
+      @if (isLoading) {
+        <div class="loading">Загрузка настроек...</div>
+      } @else if (settings) {
+        <div class="settings-info">
+          <div class="settings-item">
+            <span class="label">Название:</span>
+            <span class="value">{{ settings.name || '—' }}</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Заданная температура:</span>
+            <span class="value">{{ settings.givenTemperature }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Максимальная скорость:</span>
+            <span class="value">{{ settings.maxSpeed }}</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Период обновления:</span>
+            <span class="value">{{ settings.periodUpdete }} сек</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Авто-режим:</span>
+            <span class="value" [class.active-yes]="settings.isAuto" [class.active-no]="!settings.isAuto">
+              {{ settings.isAuto ? 'Включен' : 'Выключен' }}
+            </span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Мин. дельта:</span>
+            <span class="value">{{ settings.minDelta ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Макс. дельта:</span>
+            <span class="value">{{ settings.maxDelta ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Макс. дельта внеш.:</span>
+            <span class="value">{{ settings.maxDeltaExternal ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Мин. внеш.:</span>
+            <span class="value">{{ settings.minExternal ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Топ дельта помещения:</span>
+            <span class="value">{{ settings.topDelteRoom ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Мин. помещение:</span>
+            <span class="value">{{ settings.minRoom ?? '—' }} °C</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Создано:</span>
+            <span class="value">{{ formatDate(settings.createAt) }}</span>
+          </div>
+          <div class="settings-item">
+            <span class="label">Обновлено:</span>
+            <span class="value">{{ formatDate(settings.updateAt) }}</span>
+          </div>
+        </div>
+      } @else if (error) {
+        <div class="empty">
+          <p>{{ error }}</p>
+          <button class="btn btn-primary" (click)="create()">
+            <mat-icon>add</mat-icon>
+            Создать настройки
+          </button>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="no-profile">
+      <p>Укажите ID профиля в адресе: /settings/:profileId</p>
+    </div>
+  }
+</div>

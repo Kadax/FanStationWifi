@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Элементы решения/">
+    <File Path="build.ps1" />
+    <File Path="docker-compose.yml" />
+  </Folder>
   <Project Path="E:/Arduino/FanStationWifi/FanWorker/FanModelDB/FanModelDB.csproj" />
   <Project Path="E:/Arduino/FanStationWifi/FanWorker/FanWorker/FanWorker.csproj" />
   <Project Path="FanStationWifi.WebApi/FanStationWifi.WebApi.csproj" />

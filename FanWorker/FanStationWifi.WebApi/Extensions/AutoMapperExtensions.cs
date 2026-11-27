@@ -15,6 +15,7 @@ public static class AutoMapperExtensions
             cfg.AddProfile<ProfileProfile>();
             cfg.AddProfile<PeriodProfile>();
             cfg.AddProfile<SensorHistoryProfile>();
+            cfg.AddProfile<StationStateProfile>();
         });
     }
 }

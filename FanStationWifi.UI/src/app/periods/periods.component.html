@@ -1,0 +1,66 @@
+<div class="periods-container">
+  @if (profileId) {
+    <div class="card">
+      <div class="card-header">
+        <h2>Периоды профиля #{{ profileId }}</h2>
+        <button class="btn btn-primary" (click)="create()">
+          <mat-icon>add</mat-icon>
+          Создать период
+        </button>
+      </div>
+
+      @if (isLoading) {
+        <div class="loading">Загрузка периодов...</div>
+      } @else if (error) {
+        <div class="error">{{ error }}</div>
+      } @else if (periods.length === 0) {
+        <div class="empty">
+          <p>Нет периодов. Создайте первый период!</p>
+        </div>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Название</th>
+              <th>Начало</th>
+              <th>Конец</th>
+              <th>Макс. скорость</th>
+              <th>Создан</th>
+              <th>Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (period of periods; track period.id) {
+              <tr>
+                <td>{{ period.id }}</td>
+                <td>{{ period.name }}</td>
+                <td>{{ formatTime(period.start) }}</td>
+                <td>{{ formatTime(period.end) }}</td>
+                <td>{{ period.maxSpeed }}</td>
+                <td>{{ formatDate(period.createAt) }}</td>
+                <td>
+                  <div class="actions">
+                    <button class="btn btn-sm btn-secondary" (click)="edit(period.id)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button
+                      class="btn btn-sm btn-danger"
+                      (click)="deletePeriod(period.id)"
+                    >
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  } @else {
+    <div class="no-profile">
+      <p>Укажите ID профиля в адресе: /periods/:profileId</p>
+    </div>
+  }
+</div>

@@ -203,7 +203,12 @@ namespace FanModelDB
                         return null;
                     }
 
-                    if (!double.TryParse(lastResult.Value[1]!.ToString().Replace(".", ","), out var value))
+                    if (!double.TryParse(lastResult.Value[1]!.ToString()
+#if DEBUG
+
+                        .Replace(".",",")
+#endif
+                        , out var value))
                     {
                         _logger.LogWarning("Failed to parse sensor value for {SensorName}: {Value}",
                             sensorName, lastResult.Value[1]);

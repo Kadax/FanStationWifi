@@ -18,12 +18,16 @@ namespace FanWorker
             _p = p;
         }
 
-        public FanStatusResponse Calculate(Settings settings, List<SensorsHistory> TSensors, double extTemp) {
+        public FanStatusResponse Calculate(
+                                            Settings settings, 
+                                            List<SensorsHistory> TSensors, 
+                                            double extTemp,
+                                            FanStatusResponse fanStatus) 
+        {
 
             var fs = new FanStatusResponse();
 
             var list = TSensors.GroupBy(i => i.Date).ToList();
-
             var speed = calculateSpeed(list, settings.GivenTemperature);
 
             if(speed > settings.MaxSpeed)
@@ -32,43 +36,69 @@ namespace FanWorker
             }
 
             fs.Speed = speed;
+            fs.ServoPosition = fanStatus.ServoPosition;
+            fs.Direction = fanStatus.Direction;
 
             var last = list.Last();
+            var minT = settings.GivenTemperature + settings.minRoom;
 
-            if (extTemp < settings.minExternal)
-            {
-                fs.ServoPosition = 1;
-            }
-            else
-            {
-                fs.ServoPosition = 0;
-            }
-
-
-
-            fs.Direction = 0;
-
-            if (last.Min(i=>i.Value) < settings.GivenTemperature+settings.minRoom)  //Холодно снизу
+            if (last.Min(i=>i.Value) < minT)  //Холодно снизу
             {
                 fs.Direction = 1;                               //вытежка
                 fs.ServoPosition = 0;                           //верх
-
-            } 
+            }
+            else
+            {
+                if (last.Min(i => i.Value) > minT+0.5)
+                {
+                    //fs.Direction = 0;                               //приток
+                    if (settings.GivenTemperature-settings.maxDeltaExternal <= extTemp)
+                    {
+                        fs.Direction = 1;                               //вытежка
+                        fs.ServoPosition = 0;                           //верх
+                    }
+                    else
+                    {
+                        if (settings.GivenTemperature - settings.maxDeltaExternal > extTemp+1)
+                        {
+                            fs.Direction = 0;                           //приток
+                        }
+                    }
+                }
+            }
 
             if(last.Sum(i=>i.Value)/ last.Count() <= settings.GivenTemperature)   //Остудили
             {
                 fs.Direction = 1;                               //вытежка
                 fs.ServoPosition = 0;                           //верх
-                fs.Speed = 2;                                   //минимальная скорость вытяжки
+                fs.Speed = 1;                                   //минимальная скорость вытяжки
             }
-
-            if (settings.GivenTemperature-settings.maxDeltaExternal <= extTemp)
+            else
             {
-                fs.Direction = 1;                               //вытежка
-                fs.ServoPosition = 0;                           //верх
+                if (last.Sum(i => i.Value) / last.Count() > settings.GivenTemperature+1)
+                {
+                    fs.Direction = 0;                               //приток
+                    //fs.ServoPosition = 0;                           //верх
+                    //fs.Speed = 1;                                   //минимальная скорость вытяжки
+                }
             }
 
+            
 
+            if (fs.Direction == 0)
+            {
+                if (extTemp < settings.minExternal)
+                {
+                    fs.ServoPosition = 1;
+                }
+                else
+                {
+                    if (extTemp > settings.minExternal + 1)
+                    {
+                        fs.ServoPosition = 0;
+                    }
+                }
+            }
 
 
             return fs;

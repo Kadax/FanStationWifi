@@ -22,9 +22,8 @@ namespace FanModelDB
         public DbSet<Profile> Profiles { get; set; }
         public DbSet<Settings> Settings { get; set; }
         public DbSet<Period> Periods { get; set; }
-
         public DbSet<SensorType> SensorTypes { get; set; }
-
+        public DbSet<StationState> StationStates { get; set; }
         public DbSet<Sensor> Sensors { get; set; }
         public DbSet<SensorsHistory> SensorsHistory { get; set; }
 

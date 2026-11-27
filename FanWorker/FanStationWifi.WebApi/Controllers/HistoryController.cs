@@ -38,4 +38,32 @@ public class HistoryController : ControllerBase
         var history = await _sensorHistoryService.GetSensorHistoryRangeAsync(sensorId, startDate, endDate);
         return Ok(history);
     }
+
+    [HttpGet("{sensorId}/history/recent")]
+    [ProducesResponseType(typeof(IEnumerable<SensorHistoryDTO>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IEnumerable<SensorHistoryDTO>>> GetRecentSensorHistory(
+        int sensorId,
+        [FromQuery] string minutes)
+    {
+        if (string.IsNullOrWhiteSpace(minutes))
+        {
+            return BadRequest(new { error = "Minutes parameter is required" });
+        }
+
+        var request = new SensorHistoryRecentRequestDTO { Minutes = minutes };
+        if (!TimeSpan.TryParse(minutes, out var timeSpan))
+        {
+            return BadRequest(new { error = "Invalid time format. Use ISO 8601 format (e.g., PT1H, PT30M, PT24H)" });
+        }
+
+        if (!request.IsValid(timeSpan))
+        {
+            return BadRequest(new { error = "Minutes must be between 1 and 720 (1 minute to 12 hours)" });
+        }
+
+        var history = await _sensorHistoryService.GetRecentSensorHistoryAsync(sensorId, minutes);
+        return Ok(history);
+    }
 }

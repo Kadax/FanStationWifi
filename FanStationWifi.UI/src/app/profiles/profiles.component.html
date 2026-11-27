@@ -1,0 +1,62 @@
+<div class="profiles-container">
+  <div class="card">
+    <div class="card-header">
+      <h2>Профили</h2>
+      <button class="btn btn-primary" (click)="create()">
+        <mat-icon>add</mat-icon>
+        Создать профиль
+      </button>
+    </div>
+
+    @if (isLoading) {
+      <div class="loading">Загрузка профилей...</div>
+    } @else if (error) {
+      <div class="error">{{ error }}</div>
+    } @else if (profiles.length === 0) {
+      <div class="empty">
+        <p>Нет профилей. Создайте первый профиль!</p>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Порядок</th>
+            <th>Активен</th>
+            <th>Создан</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (profile of profiles; track profile.id) {
+            <tr>
+              <td>{{ profile.id }}</td>
+              <td>{{ profile.name }}</td>
+              <td>{{ profile.order }}</td>
+              <td>
+                <span [class.active]="profile.isActive">
+                  {{ profile.isActive ? 'Да' : 'Нет' }}
+                </span>
+              </td>
+              <td>{{ formatDate(profile.createAt) }}</td>
+              <td>
+                <div class="actions">
+                  <button class="btn btn-sm btn-secondary" (click)="edit(profile.id)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    class="btn btn-sm btn-danger"
+                    (click)="deleteProfile(profile.id)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

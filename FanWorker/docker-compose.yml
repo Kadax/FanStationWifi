@@ -1,0 +1,53 @@
+# version: '3.9'
+
+services: 
+    climat-db:
+        image: postgres:latest
+        restart: always
+            
+        environment:
+          POSTGRES_PASSWORD: Pass123
+          POSTGRES_DB: "ClimatDB"
+          POSTGRES_USER: "ClimatUser"
+          PGDATA: "/var/lib/postgresql/data/pgdata"
+    
+        volumes:      
+          - /PGData:/var/lib/postgresql/data
+      
+        ports:
+          - "5432:5432"
+
+        deploy:
+          resources:
+            limits:
+              cpus: '2'
+              memory: 2G
+
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U ClimatUser -d ClimatDB"]
+          interval: 10s
+          timeout: 5s
+          retries: 5
+          start_period: 10s
+
+        networks:
+          ClimatNetwork:
+            aliases:
+              - climat-db
+    
+              
+    climat-worcker:
+        image: otherdomain.ru:5000/fanworker:latest
+        
+        volumes:
+          /fanworker\app\appsettings.json:/app/appsettings.json
+        
+        depends_on:
+           - climat-db
+
+        networks:
+          ClimatNetwork:
+            aliases:
+              - climat-worker
+
+  

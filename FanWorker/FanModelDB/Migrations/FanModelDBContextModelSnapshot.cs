@@ -314,6 +314,34 @@ namespace FanModelDB.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FanModelDB.StationState", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Direction")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Power")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ServoPosition")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Speed")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StationStates");
+                });
+
             modelBuilder.Entity("FanModelDB.Period", b =>
                 {
                     b.HasOne("FanModelDB.Profile", "Profile")

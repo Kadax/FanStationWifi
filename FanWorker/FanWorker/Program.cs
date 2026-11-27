@@ -7,7 +7,13 @@ using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
 
-Console.WriteLine("Start...");
+//static void Main()
+{
+             
+        Console.WriteLine("Start...");
+
+}
+
 
 var db_factory = new FanModelDBContextFactory();
 
@@ -68,11 +74,16 @@ try
 
         var date = DateTime.Now;
 
-        var p = await db.Profiles.FirstOrDefaultAsync(i => i.IsActive == true);
+        var p = await db.Profiles.AsNoTracking().FirstOrDefaultAsync(i => i.IsActive == true);
 
-        if( p != null)
-        {
-            var settings = await db.Settings.FirstOrDefaultAsync(i => i.ProfileId == p.Id);
+        logger.Log(LogLevel.Information, $"Profile active: {p.IsActive};");
+
+        if ( p != null)
+        {                                       
+
+            var settings = (await db.Settings.AsNoTracking().ToListAsync()).FirstOrDefault(i => i.ProfileId == p.Id);
+
+            logger.Log(LogLevel.Information, $"Settings Auto: {settings.isAuto};");
 
             if (settings != null)
             {
@@ -88,6 +99,15 @@ try
                     logger.Log(LogLevel.Information,
                         $"Fans state - Power: {fansStatus.Power}, Direction: {fansStatus.Direction}, " +
                         $"Speed: {fansStatus.Speed}, ServoPosition: {fansStatus.ServoPosition}");
+
+                    await db.StationStates.AddAsync(new StationState()
+                    {
+                        Date = DateTime.Now,
+                        Direction = fansStatus.Direction,
+                        Power = fansStatus.Power,
+                        ServoPosition = fansStatus.ServoPosition,
+                        Speed = fansStatus.Speed
+                    });
                 }
                 else
                 {
@@ -101,8 +121,6 @@ try
                     if (types.First(i => i.Id == sensor.TypeId).Source == "Prometheus")
                     {
                         var sensorValue = await prometheusClient.GetSensorValueAsync(config.GetValue<string>("Prometheus:ServerAddress"), sensor.SensorExtID);
-
-                        // Console.WriteLine($"Value: {sensorValue.Value}");
 
                         if (sensorValue != null)
                         {
@@ -121,25 +139,34 @@ try
                 var sh = await db.SensorsHistory.Where(i => i.Date >= date.AddHours(-1) && i.Sensor.TypeId == 1).ToListAsync();
                 var extTemp = await db.SensorsHistory.OrderByDescending(i => i.Date).FirstOrDefaultAsync(i => i.Sensor.TypeId == 2);
 
-                var speed = calc.Calculate(settings, sh, extTemp.Value);
+                var speed = calc.Calculate(settings, sh, extTemp.Value, fansStatus);
 
                 if (settings.isAuto) {
 
                     if (speed.Speed != fansStatus.Speed)
                     {
+                        logger.Log(LogLevel.Information, $"Set speed {speed.Speed}");
                         await esp8266Client.SetSpeedAsync(speed.Speed);
                     }
 
                     if (speed.ServoPosition != fansStatus.ServoPosition)
                     {
+                        logger.Log(LogLevel.Information, $"Set ServoPosition {speed.ServoPosition}");
+
                         await esp8266Client.SetServoAsync(speed.ServoPosition);
                     }
 
                     if (speed.Direction != fansStatus.Direction)
                     {
+                        logger.Log(LogLevel.Information, $"Set Direction {speed.Direction}");
+
                         await esp8266Client.SetDirectionAsync(speed.Direction);
                     }
 
+                }
+                else
+                {
+                    logger.Log(LogLevel.Information, $"Regulation disable");
                 }
 
                 logger.LogInformation(speed.Speed.ToString());

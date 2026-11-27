@@ -19,6 +19,7 @@ builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 builder.Services.AddScoped<IPeriodService, PeriodService>();
 builder.Services.AddScoped<ISensorHistoryService, SensorHistoryService>();
+builder.Services.AddScoped<IStationStateService, StationStateService>();
 
 builder.Services.AddControllers();
 
@@ -55,7 +56,7 @@ app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "FanStation API V1");
-    c.RoutePrefix = string.Empty;
+    c.RoutePrefix = "help";
 });
 
 app.MapControllers();
@@ -66,6 +67,13 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
-app.UseHttpsRedirection();
+DefaultFilesOptions options = new DefaultFilesOptions();
+options.DefaultFileNames.Clear();
+options.DefaultFileNames.Add("index.html");
+app.UseDefaultFiles(options);
+
+app.UseStaticFiles();
+
+//app.UseHttpsRedirection();
 
 app.Run();

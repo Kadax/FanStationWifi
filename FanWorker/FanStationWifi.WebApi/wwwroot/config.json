@@ -1,0 +1,9 @@
+{
+  "apiBaseUrl": "https://localhost:7109",
+  "refreshIntervalMs": 15000,
+  "requestTimeoutMs": 10000,
+  "historyWindowHours": 6,
+  "historyMinutesPrimary": "PT6H",
+  "historyMinutesFallback": "06:00:00",
+  "maxSeriesPoints": 180
+}

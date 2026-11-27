@@ -1,0 +1,33 @@
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <h1>FanStationWifi</h1>
+  </div>
+  <div class="sidebar-nav">
+    <a [routerLink]="['/profiles']" routerLinkActive="active">
+      <mat-icon>person</mat-icon>
+      Профили
+    </a>
+    <a [routerLink]="['/sensors']" routerLinkActive="active">
+      <mat-icon>monitor</mat-icon>
+      Сенсоры
+    </a>
+    <a [routerLink]="['/sensortypes']" routerLinkActive="active">
+      <mat-icon>sensors</mat-icon>
+      Типы сенсоров
+    </a>
+    <a [routerLink]="['/periods']" routerLinkActive="active">
+      <mat-icon>schedule</mat-icon>
+      Периоды
+    </a>
+    <a [routerLink]="['/settings']" routerLinkActive="active">
+      <mat-icon>settings</mat-icon>
+      Настройки
+    </a>
+  </div>
+</nav>
+
+<main class="main-content">
+  <router-outlet />
+</main>
