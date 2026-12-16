@@ -1,4 +1,4 @@
-<figure class="chart">
+<figure class="chart" [class.chart--compact]="compact()">
   <div class="chart__canvas" #canvas>
     @if (hasData()) {
       <svg
@@ -11,8 +11,8 @@
       >
         <rect
           class="chart__plot-bg"
-          [attr.x]="plot.left"
-          [attr.y]="plot.top"
+          [attr.x]="plot().left"
+          [attr.y]="plot().top"
           [attr.width]="plotWidth()"
           [attr.height]="plotHeight()"
         />
@@ -20,7 +20,7 @@
         @if (comfortBand(); as band) {
           <rect
             class="chart__comfort"
-            [attr.x]="plot.left"
+            [attr.x]="plot().left"
             [attr.y]="band.y"
             [attr.width]="plotWidth()"
             [attr.height]="band.height"
@@ -30,14 +30,14 @@
         @for (line of gridLines(); track $index) {
           <line
             class="chart__grid"
-            [attr.x1]="plot.left"
+            [attr.x1]="plot().left"
             [attr.x2]="plotRight()"
             [attr.y1]="line.y"
             [attr.y2]="line.y"
           />
           <text
             class="chart__tick chart__tick--y"
-            [attr.x]="plot.left - 10"
+            [attr.x]="plot().left - 10"
             [attr.y]="line.y + 3"
             text-anchor="end"
           >
@@ -50,7 +50,7 @@
             class="chart__grid chart__grid--vertical"
             [attr.x1]="tick.x"
             [attr.x2]="tick.x"
-            [attr.y1]="plot.top"
+            [attr.y1]="plot().top"
             [attr.y2]="plotBottom()"
           />
           <text class="chart__tick" [attr.x]="tick.x" [attr.y]="height() - 8" text-anchor="middle">
@@ -61,7 +61,7 @@
         @if (targetY(); as targetY) {
           <line
             class="chart__target"
-            [attr.x1]="plot.left"
+            [attr.x1]="plot().left"
             [attr.x2]="plotRight()"
             [attr.y1]="targetY"
             [attr.y2]="targetY"
@@ -98,7 +98,7 @@
             [style.box-shadow]="'0 0 8px ' + item.color"
             aria-hidden="true"
           ></span>
-          <span class="legend__label">{{ item.label }}</span>
+          <span class="legend__label" [class.sr-only]="compact()">{{ item.label }}</span>
           <span class="legend__value">
             {{ item.lastValue === null ? '—' : item.lastValue.toFixed(1).replace('.', ',') + '°' }}
           </span>
@@ -107,7 +107,7 @@
       @if (target() !== null) {
         <span class="legend legend--target">
           <span class="legend__line" aria-hidden="true"></span>
-          <span class="legend__label">Уставка</span>
+          <span class="legend__label" [class.sr-only]="compact()">Уставка</span>
           <span class="legend__value">{{ targetLabel() }}</span>
         </span>
       }

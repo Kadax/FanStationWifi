@@ -45,6 +45,9 @@ interface TableRow {
 const DEFAULT_WIDTH = 760;
 const DEFAULT_HEIGHT = 280;
 const MAX_TABLE_ROWS = 6;
+const COMPACT_HEIGHT = 160;
+const FULL_PLOT = { top: 16, right: 14, bottom: 28, left: 48 } as const;
+const COMPACT_PLOT = { top: 8, right: 6, bottom: 14, left: 30 } as const;
 
 @Component({
   selector: 'app-temperature-chart',
@@ -66,17 +69,19 @@ export class TemperatureChart {
   protected readonly width = signal(DEFAULT_WIDTH);
   protected readonly height = signal(DEFAULT_HEIGHT);
 
-  protected readonly plot = { top: 16, right: 14, bottom: 28, left: 48 };
+  /** Плотный режим включается, когда график реально стал низким. */
+  protected readonly compact = computed(() => this.height() < COMPACT_HEIGHT);
+  protected readonly plot = computed(() => (this.compact() ? COMPACT_PLOT : FULL_PLOT));
 
   protected readonly plotWidth = computed(() =>
-    Math.max(140, this.width() - this.plot.left - this.plot.right),
+    Math.max(this.compact() ? 100 : 140, this.width() - this.plot().left - this.plot().right),
   );
   protected readonly plotHeight = computed(() =>
-    Math.max(80, this.height() - this.plot.top - this.plot.bottom),
+    Math.max(40, this.height() - this.plot().top - this.plot().bottom),
   );
-  protected readonly plotRight = computed(() => this.plot.left + this.plotWidth());
-  protected readonly plotBottom = computed(() => this.plot.top + this.plotHeight());
-  protected readonly plotCenterX = computed(() => this.plot.left + this.plotWidth() / 2);
+  protected readonly plotRight = computed(() => this.plot().left + this.plotWidth());
+  protected readonly plotBottom = computed(() => this.plot().top + this.plotHeight());
+  protected readonly plotCenterX = computed(() => this.plot().left + this.plotWidth() / 2);
 
   private readonly timeRange = computed(() => {
     const timestamps = this.series().flatMap((item) => item.points.map((point) => point.timestamp));
@@ -92,7 +97,7 @@ export class TemperatureChart {
     afterNextRender(() => {
       const element = this.canvas().nativeElement;
       const measure = (width: number, height: number) => {
-        if (width >= 280 && height >= 120) {
+        if (width >= 160 && height >= 60) {
           this.width.set(Math.round(width));
           this.height.set(Math.round(height));
         }
@@ -135,7 +140,7 @@ export class TemperatureChart {
   private readonly yFor = (value: number): number => {
     const { min, max } = this.bounds();
     const ratio = (value - min) / (max - min);
-    return this.plot.top + (1 - ratio) * this.plotHeight();
+    return this.plot().top + (1 - ratio) * this.plotHeight();
   };
 
   private readonly xFor = (timestamp: number): number => {
@@ -145,7 +150,7 @@ export class TemperatureChart {
       return this.plotCenterX();
     }
 
-    return this.plot.left + ((timestamp - range.from) / (range.to - range.from)) * this.plotWidth();
+    return this.plot().left + ((timestamp - range.from) / (range.to - range.from)) * this.plotWidth();
   };
 
   protected readonly seriesViews = computed<readonly ChartSeries[]>(() =>
@@ -178,8 +183,9 @@ export class TemperatureChart {
 
   protected readonly gridLines = computed<readonly GridLine[]>(() => {
     const { min, max } = this.bounds();
-    const step = (max - min) / 5;
-    return Array.from({ length: 6 }, (_, index) => {
+    const intervals = this.compact() ? 2 : 5;
+    const step = (max - min) / intervals;
+    return Array.from({ length: intervals + 1 }, (_, index) => {
       const value = max - index * step;
       return {
         y: this.yFor(value),
@@ -198,7 +204,7 @@ export class TemperatureChart {
       return [{ x: this.plotCenterX(), label: '0' }];
     }
 
-    const count = 5;
+    const count = this.compact() ? 3 : 5;
     const seen = new Set<string>();
     const ticks: XTick[] = [];
 

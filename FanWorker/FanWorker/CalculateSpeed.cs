@@ -22,7 +22,8 @@ namespace FanWorker
                                             Settings settings, 
                                             List<SensorsHistory> TSensors, 
                                             double extTemp,
-                                            FanStatusResponse fanStatus) 
+                                            FanStatusResponse fanStatus,
+                                            int maxPeriod)
         {
 
             var fs = new FanStatusResponse();
@@ -33,6 +34,11 @@ namespace FanWorker
             if(speed > settings.MaxSpeed)
             {
                 speed = settings.MaxSpeed;
+            }
+
+            if(maxPeriod < speed)
+            {
+                speed = maxPeriod;
             }
 
             fs.Speed = speed;

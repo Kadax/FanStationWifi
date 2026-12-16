@@ -131,6 +131,44 @@ import { seriesColor } from '../../../../shared/palette';
       background: var(--sensor-accent);
       transform: translateX(-1px);
     }
+
+    @media (max-width: 900px) and (max-height: 560px) {
+      .sensor {
+        gap: 4px;
+        padding: 6px 8px;
+      }
+
+      .sensor__head {
+        gap: 5px;
+        font-size: 9px;
+        letter-spacing: 0.06em;
+      }
+
+      .sensor__trend {
+        font-size: 9px;
+      }
+
+      .sensor__value {
+        gap: 3px;
+      }
+
+      .sensor__number {
+        font-size: 20px;
+      }
+
+      .sensor__unit {
+        font-size: 9px;
+      }
+
+      .sensor__scale {
+        height: 1px;
+      }
+
+      .sensor__scale-mark {
+        top: -2px;
+        height: 5px;
+      }
+    }
   `,
 })
 export class SensorCard {

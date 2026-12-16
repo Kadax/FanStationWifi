@@ -129,3 +129,39 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+.chart--compact {
+  gap: 4px;
+
+  .chart__tick {
+    font-size: 8px;
+  }
+
+  .chart__legend {
+    gap: 2px 8px;
+    padding-top: 0;
+  }
+
+  .legend {
+    gap: 4px;
+    font-size: 9px;
+  }
+
+  .legend__dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .legend__line {
+    width: 10px;
+  }
+
+  .legend__value {
+    font-size: 9px;
+  }
+
+  .chart__empty {
+    min-height: 60px;
+    font-size: 10px;
+  }
+}

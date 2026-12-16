@@ -351,3 +351,134 @@
     font-size: 17px;
   }
 }
+
+/* ---------- Компактный экран 800×480 ---------- */
+
+@media (max-width: 900px) and (max-height: 560px) {
+  .panel {
+    height: 100dvh;
+    min-height: 0;
+    gap: 6px;
+    padding: 6px 8px;
+    overflow: hidden;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding-bottom: 6px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand__mark {
+    font-size: 16px;
+  }
+
+  .brand__title {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .brand__subtitle,
+  .topbar__divider {
+    display: none;
+  }
+
+  .topbar__meta {
+    gap: 8px;
+    font-size: 9px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 76px;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .card {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  .card__head {
+    gap: 6px;
+  }
+
+  .card__title {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
+  .card__meta {
+    font-size: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .charts {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .charts--many {
+    grid-template-rows: none;
+    overflow: hidden;
+  }
+
+  .card--chart {
+    min-height: 0;
+    padding-block: 5px 6px;
+  }
+
+  .charts app-temperature-chart {
+    min-height: 0;
+  }
+
+  .sensors {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .card--vent {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .card--power {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .card--power app-power-toggle {
+    margin-block: auto 0;
+  }
+
+  .state {
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .state__code {
+    font-size: 10px;
+  }
+
+  .state__text {
+    font-size: 10px;
+  }
+
+  .state__action {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+}

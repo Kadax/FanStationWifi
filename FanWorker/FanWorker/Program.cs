@@ -51,6 +51,8 @@ try
                     config.GetValue<int>("Prometheus:TimeoutSeconds")
                   );
 
+    var utc = config.GetValue<int>("settings:utc");
+
 
     Console.WriteLine($"Found {sensors_p.Count} sensors:");
 
@@ -82,6 +84,8 @@ try
         {                                       
 
             var settings = (await db.Settings.AsNoTracking().ToListAsync()).FirstOrDefault(i => i.ProfileId == p.Id);
+
+            var periods = await db.Periods.AsNoTracking().Where(i=>i.ProfileId == p.Id).ToListAsync();
 
             logger.Log(LogLevel.Information, $"Settings Auto: {settings.isAuto};");
 
@@ -139,7 +143,20 @@ try
                 var sh = await db.SensorsHistory.Where(i => i.Date >= date.AddHours(-1) && i.Sensor.TypeId == 1).ToListAsync();
                 var extTemp = await db.SensorsHistory.OrderByDescending(i => i.Date).FirstOrDefaultAsync(i => i.Sensor.TypeId == 2);
 
-                var speed = calc.Calculate(settings, sh, extTemp.Value, fansStatus);
+
+                
+
+                var activeperiod = periods.FirstOrDefault(i => i.Start.TimeOfDay < date.AddHours(utc).TimeOfDay && i.End.TimeOfDay >= date.AddHours(utc).TimeOfDay);
+
+                var maxPeriod = 16;
+
+                if (activeperiod != null)
+                {
+                    maxPeriod = activeperiod.MaxSpeed;
+                }
+
+
+                var speed = calc.Calculate(settings, sh, extTemp.Value, fansStatus, maxPeriod);
 
                 if (settings.isAuto) {
 

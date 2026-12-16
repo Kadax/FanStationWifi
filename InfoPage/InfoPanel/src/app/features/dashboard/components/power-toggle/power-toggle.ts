@@ -159,6 +159,46 @@ import { Component, computed, input, output } from '@angular/core';
       cursor: progress;
       opacity: 0.55;
     }
+
+    @media (max-width: 900px) and (max-height: 560px) {
+      .power {
+        gap: 4px;
+      }
+
+      .power__title {
+        font-size: 11px;
+      }
+
+      .power__state {
+        padding: 1px 4px;
+        font-size: 9px;
+      }
+
+      .power__hint {
+        font-size: 9px;
+        line-height: 1.2;
+      }
+
+      .power__error {
+        padding: 4px 6px;
+        font-size: 9px;
+      }
+
+      .switch__track {
+        width: 44px;
+        height: 22px;
+        padding: 2px;
+      }
+
+      .switch__thumb {
+        width: 16px;
+        height: 16px;
+      }
+
+      .switch__input:checked + .switch__track .switch__thumb {
+        transform: translateX(22px);
+      }
+    }
   `,
 })
 export class PowerToggle {

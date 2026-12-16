@@ -143,6 +143,38 @@ const NO_DATA = '—';
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+
+    @media (max-width: 900px) and (max-height: 560px) {
+      .vent {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .vent__item {
+        gap: 2px;
+        padding: 4px 6px;
+      }
+
+      .vent__label {
+        font-size: 8px;
+        letter-spacing: 0.04em;
+        line-height: 1;
+      }
+
+      .vent__value {
+        gap: 3px;
+        font-size: 15px;
+      }
+
+      .vent__arrow {
+        font-size: 13px;
+      }
+
+      .vent__meta {
+        font-size: 8px;
+        letter-spacing: 0;
+        line-height: 1;
+      }
+    }
   `,
 })
 export class VentilationStatus {

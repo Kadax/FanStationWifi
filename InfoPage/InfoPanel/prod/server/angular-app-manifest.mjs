@@ -8,7 +8,7 @@ export default {
   {
     "renderMode": 1,
     "preload": [
-      "chunk-ZDJBPM7T.js"
+      "chunk-W7H4RMS5.js"
     ],
     "route": "/"
   },
@@ -21,7 +21,7 @@ export default {
 ],
   entryPointToBrowserMapping: undefined,
   assets: {
-    'index.csr.html': {size: 2223, hash: '8c83a0ad1366c44c', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
-    'index.server.html': {size: 1282, hash: 'db7f3ec17ff8e100', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)}
+    'index.csr.html': {size: 2223, hash: '9a4892c1bf5440a5', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
+    'index.server.html': {size: 1282, hash: 'd06fbfc7fb1778e7', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)}
   },
 };
